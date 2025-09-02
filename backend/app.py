@@ -714,8 +714,10 @@ async def fndocker(request: Request):
             try:
                 print(f' -> stop_vllm_container')
                 res_container_list = client.containers.list(all=True)
-                print(f'-> mhmmhmhmh 1')
+                print(f'-> stop_vllm_container res_container_list: {res_container_list}')
 
+                containers_running_names = [c.name for c in res_container_list] 
+                print(f'-> stop_vllm_container containers_running_names: {containers_running_names}')
                 containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'{container_to_load}'] and c.status == "running"] 
                 print(f'-> found total vLLM running containers: {len(containers_running)}')
                 while len(containers_running) > 0:
@@ -725,10 +727,10 @@ async def fndocker(request: Request):
                         vllm_container.stop()
                         vllm_container.wait()
                     res_container_list = client.containers.list(all=True)
-                    containers_running = [c for c in container_list if c.name not in [f'/container_redis',f'/container_backend', f'/container_frontend', f'{container_to_load}'] and c.status == "running"] 
+                    containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'{container_to_load}'] and c.status == "running"] 
                 print(f'-> all vLLM containers stopped successfully')
-
-                container_to_load_not_running = [c for c in container_list if c.name in [f'{container_to_load}'] and c.status != "running"] 
+                res_container_list = client.containers.list(all=True)
+                container_to_load_not_running = [c for c in res_container_list if c.name in [f'{container_to_load}'] and c.status != "running"] 
 
                 print(f'-> all vLLM containers stopped. to load??? container_to_load_not_running: {container_to_load_not_running}')
                 print(f'-> all vLLM containers stopped. to load??? len(container_to_load_not_running): {len(container_to_load_not_running)}')
