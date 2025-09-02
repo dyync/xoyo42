@@ -991,7 +991,7 @@ def image_generate(image_model,image_prompt,image_device,image_compute_type):
                 "method":"stopall",
                 "toload":"image",
                 "current":CONTAINER_RUNNING
-            }, timeout=60)
+            }, timeout=600)
             print(f'[image_generate] backend_stopall_response: {backend_stopall_response} ...')
             logging.info(f'[image_generate] backend_stopall_response: {backend_stopall_response} ...')
             res_json = backend_stopall_response.json()
