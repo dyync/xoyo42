@@ -738,7 +738,7 @@ async def fndocker(request: Request):
                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * containers_running_names: {containers_running_names} ....   ')
 
 
-                containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'container_frontend', f'{container_to_load}'] and c.status == "running"] 
+                containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'container_frontend', f'container_audio', f'{container_to_load}'] and c.status == "running"] 
 
                 print(f'-> found total vLLM running containers: {len(containers_running)}')
                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * containers_running: {containers_running} ....   ')
@@ -765,7 +765,7 @@ async def fndocker(request: Request):
                     
                     res_container_list = client.containers.list(all=True)
 
-                    containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'{container_to_load}'] and c.status == "running"] 
+                    containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'container_audio', f'{container_to_load}'] and c.status == "running"] 
 
 
 
