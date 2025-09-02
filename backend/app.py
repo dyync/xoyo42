@@ -707,55 +707,96 @@ async def fndocker(request: Request):
 
         if req_data["method"] == "stopall":
             print(f' * ! * ! * trying to stop all containers 200 or 520 ....   ')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * trying to stop all containers 200 or 520 ....')
+
             print(f' * ! * ! * trying to stop all req_data: {req_data} ....   ')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * trying to stop all req_data: {req_data} ....   ')
+
             print(f' * ! * ! * trying to stop all req_data["toload"]: {req_data["toload"]} ....   ')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * trying to stop all req_data["toload"]: {req_data["toload"]} ....   ')
+
+
+
+
             container_to_load = f'container_{req_data["toload"]}'
-            print(f' * ! * ! * trying to stop all containers 200 or 520 ....   ')
+
+            print(f' * ! * ! * trying to stop all req_data["toload"]: {req_data["toload"]} ....   ')
+            logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * container_to_load: {container_to_load} ....   ')
+
             try:
-                print(f' -> stop_vllm_container')
+
+                print(f' [stopall] * ! * ! * -> stop_vllm_container')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * -> stop_vllm_container')
+
                 res_container_list = client.containers.list(all=True)
                 print(f'-> stop_vllm_container res_container_list: {res_container_list}')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * res_container_list: {res_container_list} ....   ')
+
 
                 containers_running_names = [c.name for c in res_container_list] 
-                print(f'-> stop_vllm_container containers_running_names: {containers_running_names}')
+                print(f'-> containers_running_names: {containers_running_names}')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * containers_running_names: {containers_running_names} ....   ')
+
+
                 containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'{container_to_load}'] and c.status == "running"] 
+
                 print(f'-> found total vLLM running containers: {len(containers_running)}')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * containers_running: {containers_running} ....   ')
+
+
+
+
+
                 while len(containers_running) > 0:
+
                     print(f'stopping all vLLM containers...')
+                    logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * stopping all vLLM containers ....')
+
                     for vllm_container in containers_running:
+
                         print(f'-> stopping container {vllm_container.name}...')
+                        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * -> stopping container {vllm_container.name}... ....   ')
+
+
                         vllm_container.stop()
                         vllm_container.wait()
+                    
                     res_container_list = client.containers.list(all=True)
+
                     containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'{container_to_load}'] and c.status == "running"] 
+
+
+
                 print(f'-> all vLLM containers stopped successfully')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * -> all vLLM containers stopped successfully')
+
+                print(f'  * ! * ! *  [stopall] * ! * ! * -> sleeping 30 sec to wait for free GPU')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * -> sleeping 30 sec to wait for free GPU')
+                time.sleep(30)
+                print(f'  * ! * ! *  [stopall] * ! * ! * -> sleeping over! lets see if container is running ...')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * -> sleeping over! lets see if container is running ...')
+
+
+
+
                 res_container_list = client.containers.list(all=True)
-                container_to_load_not_running = [c for c in res_container_list if c.name in [f'{container_to_load}'] and c.status != "running"] 
+                containerobject_to_load = [c for c in res_container_list if c.name in [f'{container_to_load}']] 
 
-                print(f'-> all vLLM containers stopped. to load??? container_to_load_not_running: {container_to_load_not_running}')
-                print(f'-> all vLLM containers stopped. to load??? len(container_to_load_not_running): {len(container_to_load_not_running)}')
-                if len(container_to_load_not_running) > 0:
-                    for vllm_container in container_to_load_not_running:
-                        print(f'-> starting container {vllm_container.name}...')
-                        vllm_container.start()
-                        vllm_container.wait()
-                        print(f'-> container {container_to_load} started!')
+                print(f'-> found containerobject_to_load: {containerobject_to_load}')
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * -> found containerobject_to_load: {containerobject_to_load}')
 
-                return 200
+                if len(containerobject_to_load) > 0:
+                    for vllm_container in containerobject_to_load:
+                        print(f'-> found vllm_container.status: {vllm_container.status}')
+                        logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * -> found vllm_container.status: {vllm_container.status}')
+
+                return JSONResponse({"result_status": 200, "result_data": f'ok'})
+
+
             except Exception as e:
-                print(f'-> error e: {e}') 
-                return 520
-
-
-
-            print(f' * ! * ! * trying to stop all containers res: {res_stop_vllm_container}  ')
-
-            if res_stop_vllm_container == 200:
-                print(f' * ! * ! * trying to stop all containers res == 200')
-                return JSONResponse({"result_status": 200, "result_data": f'{res_stop_vllm_container}'})
-            else:
-                print(f' * ! * ! * trying to stop all containers res != 200')
                 return JSONResponse({"result_status": 520, "result_data": f'ERRRRRR'})
+
+                
 
         if req_data["method"] == "load":
             try:
