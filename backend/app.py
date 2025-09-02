@@ -738,7 +738,7 @@ async def fndocker(request: Request):
                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * containers_running_names: {containers_running_names} ....   ')
 
 
-                containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'{container_to_load}'] and c.status == "running"] 
+                containers_running = [c for c in res_container_list if c.name not in [f'container_redis',f'container_backend', f'container_frontend', f'container_frontend', f'{container_to_load}'] and c.status == "running"] 
 
                 print(f'-> found total vLLM running containers: {len(containers_running)}')
                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall]  * ! * ! * containers_running: {containers_running} ....   ')
@@ -760,6 +760,8 @@ async def fndocker(request: Request):
 
                         vllm_container.stop()
                         vllm_container.wait()
+                        vllm_container.start()
+                        vllm_container.wait()
                     
                     res_container_list = client.containers.list(all=True)
 
@@ -771,8 +773,8 @@ async def fndocker(request: Request):
                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * -> all vLLM containers stopped successfully')
 
                 print(f'  * ! * ! *  [stopall] * ! * ! * -> sleeping 30 sec to wait for free GPU')
-                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * -> sleeping 30 sec to wait for free GPU')
-                time.sleep(30)
+                logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * -> sleeping 10 sec to wait for free GPU')
+                time.sleep(10)
                 print(f'  * ! * ! *  [stopall] * ! * ! * -> sleeping over! lets see if container is running ...')
                 logging.info(f'[{datetime.now().strftime("%Y-%m-%d %H:%M:%S")}] [stopall] * ! * ! * -> sleeping over! lets see if container is running ...')
 
